@@ -1,0 +1,6 @@
+{
+  "name": "Boss Đòi Học",
+  "description": "Trò chơi học từ vựng tiếng Trung HSK 1–5 kết hợp nuôi thú cưng ảo hoàn toàn offline bằng Kotlin & Jetpack Compose (Android).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

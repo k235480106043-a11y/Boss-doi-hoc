@@ -1,0 +1,260 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #fff6e8;
+    color: #3a2618;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Real-Image Boss Animations (preserve aspect ratio strictly!) */
+@keyframes boss-breathe {
+  0%, 100% {
+    transform: scale(1, 1) translateY(0px);
+  }
+  50% {
+    transform: scale(1.025, 0.982) translateY(2px);
+  }
+}
+
+@keyframes boss-breathe-sleep {
+  0%, 100% {
+    transform: scale(1, 1) rotate(-3deg) translateY(4px);
+  }
+  50% {
+    transform: scale(1.03, 0.975) rotate(-3deg) translateY(7px);
+  }
+}
+
+@keyframes boss-jump {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  18% {
+    transform: translateY(6px) scale(1.07, 0.92);
+  }
+  48% {
+    transform: translateY(-28px) scale(0.96, 1.06);
+  }
+  74% {
+    transform: translateY(3px) scale(1.04, 0.96);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes boss-excited {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  20% {
+    transform: translateY(-10px) rotate(-4deg) scale(1.04);
+  }
+  45% {
+    transform: translateY(-4px) rotate(4deg) scale(1.05);
+  }
+  70% {
+    transform: translateY(-12px) rotate(-3deg) scale(1.04);
+  }
+}
+
+@keyframes boss-chew {
+  0%, 100% {
+    transform: scale(1, 1) translateY(0px);
+  }
+  25% {
+    transform: scale(1.05, 0.94) translateY(3px);
+  }
+  50% {
+    transform: scale(0.97, 1.04) translateY(-2px);
+  }
+  75% {
+    transform: scale(1.04, 0.95) translateY(2px);
+  }
+}
+
+@keyframes boss-refuse {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-8px) rotate(-3deg);
+  }
+  40% {
+    transform: translateX(8px) rotate(3deg);
+  }
+  60% {
+    transform: translateX(-6px) rotate(-2deg);
+  }
+  80% {
+    transform: translateX(6px) rotate(2deg);
+  }
+}
+
+@keyframes food-drop-bowl {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -150px) scale(0.9) rotate(-12deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  68% {
+    opacity: 1;
+    transform: translate(-50%, 6px) scale(1.05) rotate(6deg);
+  }
+  84% {
+    opacity: 1;
+    transform: translate(-50%, -8px) scale(0.96) rotate(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0px) scale(0.9) rotate(0deg);
+  }
+}
+
+@keyframes heart-float {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.45) rotate(-8deg);
+  }
+  22% {
+    opacity: 1;
+    transform: translateY(-16px) scale(1.08) rotate(8deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-76px) scale(0.85) rotate(-6deg);
+  }
+}
+
+@keyframes zzz-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.7);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(16px, -34px) scale(1.15);
+  }
+}
+
+@keyframes gentle-sway {
+  0%, 100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes aura-pulse {
+  0%, 100% {
+    opacity: 0.5;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+.animate-breathe {
+  animation: boss-breathe 2.6s ease-in-out infinite;
+}
+
+.animate-breathe-sleep {
+  animation: boss-breathe-sleep 3.2s ease-in-out infinite;
+}
+
+.animate-boss-jump {
+  animation: boss-jump 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-boss-excited {
+  animation: boss-excited 760ms ease-in-out 2;
+}
+
+.animate-boss-chew {
+  animation: boss-chew 420ms ease-in-out infinite;
+}
+
+.animate-boss-refuse {
+  animation: boss-refuse 460ms ease-in-out;
+}
+
+.animate-food-drop {
+  animation: food-drop-bowl 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-heart-float {
+  animation: heart-float 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-zzz {
+  animation: zzz-float 2.2s ease-in-out infinite;
+}
+
+.animate-sway {
+  animation: gentle-sway 3.6s ease-in-out infinite;
+}
+
+.animate-pop-in {
+  animation: pop-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-aura {
+  animation: aura-pulse 2.6s ease-in-out infinite;
+}
+
+.btn-game {
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), border-bottom-width 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+}
+
+.btn-game:active {
+  transform: translateY(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-breathe,
+  .animate-breathe-sleep,
+  .animate-boss-jump,
+  .animate-boss-excited,
+  .animate-boss-chew,
+  .animate-boss-refuse,
+  .animate-food-drop,
+  .animate-heart-float,
+  .animate-zzz,
+  .animate-sway,
+  .animate-aura,
+  .animate-pop-in {
+    animation: none !important;
+  }
+}
