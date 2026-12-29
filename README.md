@@ -43,7 +43,19 @@ Việc học từ vựng ngoại ngữ dễ gây nhàm chán nếu thiếu độ
 - **Sổ từ vựng:** Tra cứu toàn bộ 2.489 từ theo từng cấp độ HSK 1–5, xem tiến độ đã thuộc và bấm nghe phát âm.
 - **Cài đặt:** Đổi tên Boss, chuyển đổi Mèo/Chó, nút **Giả lập qua 1 ngày** để kiểm thử trạng thái đói/dỗi, và đặt lại từ đầu.
 
-## 4. Công nghệ sử dụng
+## 4. Ảnh chụp màn hình ứng dụng
+
+| Cài đặt trên điện thoại | Phòng Boss (Chó Hoàng Gia) | Nhiệm vụ 10 câu (HSK 2) |
+| :---: | :---: | :---: |
+| <img src="images/05-app-tren-man-hinh-dien-thoai.jpg" width="220" alt="Ứng dụng Boss Đòi Học trên điện thoại"> | <img src="images/06-giao-dien-chinh-phong-boss.jpg" width="220" alt="Giao diện chính Phòng Boss"> | <img src="images/07-nhiem-vu-10-cau-hsk.jpg" width="220" alt="Làm nhiệm vụ 10 câu HSK"> |
+
+## 5. Tải file APK cài đặt ngay
+
+Bạn có thể tải trực tiếp file APK đã biên dịch sẵn tại mục **Releases** mà không cần tự build:
+
+- 👉 **[Tải BossDoiHoc-v1.0.0.apk (GitHub Releases)](https://github.com/k235480106043-a11y/Boss-doi-hoc/releases/latest)**
+
+## 6. Công nghệ sử dụng
 
 - **Ngôn ngữ:** Kotlin 1.9.23
 - **Giao diện:** Jetpack Compose & Material 3 (Compose BOM `2024.04.01`)
@@ -51,7 +63,7 @@ Việc học từ vựng ngoại ngữ dễ gây nhàm chán nếu thiếu độ
 - **Phát âm tiếng Trung:** Android `TextToSpeech` (locale `zh-CN`)
 - **Cấu hình Gradle:** `compileSdk = 34`, `targetSdk = 34`, `minSdk = 24`, JVM Target `17`
 
-## 5. Hướng dẫn mở và biên dịch bằng Android Studio
+## 7. Hướng dẫn mở và biên dịch bằng Android Studio
 
 1. Clone repo về máy:
    ```bash
@@ -61,11 +73,11 @@ Việc học từ vựng ngoại ngữ dễ gây nhàm chán nếu thiếu độ
 3. Chờ **Gradle Sync** hoàn tất.
 4. Chọn **Build → Generate App Bundles or APKs → Generate APKs** để biên dịch file `app-debug.apk`, hoặc nhấn **Run ▶** để chạy trực tiếp trên điện thoại Android / máy ảo.
 
-## 6. Nhật ký thực hiện
+## 8. Nhật ký thực hiện
 
 Xem chi tiết quá trình từ lên ý tưởng, viết prompt, sinh mã nguồn với Google AI Studio, biên dịch APK và kiểm thử thực tế tại [nhatky.md](nhatky.md).
 
-## 7. Thông tin tác giả
+## 9. Thông tin tác giả
 
 - **Họ và tên:** Nguyễn Thị Ngọc Linh
 - **Mã sinh viên:** k23540106043
