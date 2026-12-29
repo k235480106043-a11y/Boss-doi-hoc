@@ -306,32 +306,32 @@ export const PetAvatarSvg: React.FC<PetAvatarPhotoProps> = ({
             className="relative z-10 w-full h-full object-contain object-bottom select-none pointer-events-none"
           />
 
-          {/* Layer 3: Khăn quàng cổ (on neck) */}
+          {/* Layer 3: Khăn quàng cổ (ngay dưới cằm, rộng 22% ảnh Boss) */}
           {hasScarf && (
             <div
               className="pointer-events-none absolute z-20"
               style={{
-                left: `${anchor.neckX}%`,
-                top: `${anchor.neckY}%`,
-                width: `${anchor.neckW}%`,
+                left: isCat ? '65%' : '34%',
+                top: '49%',
+                width: '22%',
                 aspectRatio: '110 / 64',
-                transform: `translate(-50%, -22%) rotate(${anchor.tiltDeg}deg)`,
+                transform: `translate(-50%, -50%) rotate(${isCat ? -20 : 15}deg)`,
               }}
             >
               <WearableOverlaySvg id="scarf" />
             </div>
           )}
 
-          {/* Layer 3b: Nơ cổ xinh (centered under chin/neck) */}
+          {/* Layer 3b: Nơ cổ xinh (ngay dưới cằm, không che miệng, rộng 22% ảnh Boss) */}
           {hasBowtie && (
             <div
               className="pointer-events-none absolute z-20"
               style={{
-                left: `${anchor.neckX}%`,
-                top: `${anchor.neckY + (hasScarf ? 4 : 0)}%`,
-                width: `${anchor.neckW * 0.68}%`,
+                left: isCat ? '65%' : '34%',
+                top: `${hasScarf ? 51 : 49}%`,
+                width: '22%',
                 aspectRatio: '88 / 50',
-                transform: `translate(-50%, -18%) rotate(${anchor.tiltDeg}deg)`,
+                transform: `translate(-50%, -50%) rotate(${isCat ? -20 : 15}deg)`,
               }}
             >
               <WearableOverlaySvg id="bowtie" />
@@ -666,21 +666,21 @@ export const BossRoom: React.FC<BossRoomProps> = ({
             </g>
           )}
 
-          {/* Decor Slot 3: Chậu cây xanh (fixed left corner beside window) */}
+          {/* Decor Slot 3: Chậu cây xanh (cao ~80% chiều cao Boss = ~121px, đặt trên sàn góc trái, không bị che) */}
           {hasDecor('plant') && (
-            <g transform="translate(86, 250)">
-              <ellipse cx="0" cy="8" rx="24" ry="7" fill="url(#petShadowGrad)" />
-              <ellipse cx="-16" cy="-54" rx="14" ry="26" fill="#2EC49A" stroke="#1E7B61" strokeWidth="1.9" transform="rotate(-24 -16 -54)" />
-              <ellipse cx="16" cy="-50" rx="13" ry="22" fill="#26AD87" stroke="#1E7B61" strokeWidth="1.9" transform="rotate(24 16 -50)" />
-              <ellipse cx="0" cy="-64" rx="15" ry="30" fill="#46D6AE" stroke="#1E7B61" strokeWidth="1.9" />
-              <path d="M-20 -32 L20 -32 L15 6 L-15 6 Z" fill="#FF8647" stroke="#8E4721" strokeWidth="2.2" />
-              <rect x="-23" y="-38" width="46" height="9" rx="4.5" fill="#FF9E6B" stroke="#8E4721" strokeWidth="2" />
+            <g transform="translate(56, 266)">
+              <ellipse cx="0" cy="4" rx="28" ry="8" fill="url(#petShadowGrad)" />
+              <ellipse cx="-20" cy="-76" rx="17" ry="34" fill="#2EC49A" stroke="#1E7B61" strokeWidth="2.2" transform="rotate(-24 -20 -76)" />
+              <ellipse cx="20" cy="-72" rx="16" ry="30" fill="#26AD87" stroke="#1E7B61" strokeWidth="2.2" transform="rotate(24 20 -72)" />
+              <ellipse cx="0" cy="-86" rx="19" ry="38" fill="#46D6AE" stroke="#1E7B61" strokeWidth="2.2" />
+              <path d="M-24 -44 L24 -44 L18 4 L-18 4 Z" fill="#FF8647" stroke="#8E4721" strokeWidth="2.4" />
+              <rect x="-28" y="-52" width="56" height="11" rx="5" fill="#FF9E6B" stroke="#8E4721" strokeWidth="2.2" />
             </g>
           )}
 
           {/* Decor Slot 4: Đèn ngủ ấm áp (fixed bedside stool right next to Boss's bed) */}
           {hasDecor('night_lamp') && (
-            <g transform="translate(274, 244)">
+            <g transform="translate(292, 244)">
               <circle cx="0" cy="-22" r="46" fill="url(#lampGlowGrad)" />
               <ellipse cx="0" cy="18" rx="20" ry="6" fill="url(#petShadowGrad)" />
               {/* Small bedside wooden stool */}
@@ -694,33 +694,18 @@ export const BossRoom: React.FC<BossRoomProps> = ({
             </g>
           )}
 
-          {/* Oversized Plush Boss Pet Bed (~1.4x larger than Boss's sleeping body!) */}
-          <g transform="translate(184, 290)">
-            {/* Floor shadow under bed */}
-            <ellipse cx="0" cy="30" rx="98" ry="20" fill="url(#petShadowGrad)" />
-            {/* Thick plush outer bolster rim */}
-            <ellipse cx="0" cy="-4" rx="90" ry="34" fill="#F29463" stroke="#9B512B" strokeWidth="2.8" />
-            {/* Inner spacious cream cushion where Boss fits completely inside */}
-            <ellipse cx="0" cy="0" rx="74" ry="24" fill="#FFF4DE" stroke="#E4B883" strokeWidth="2.2" />
-            <ellipse cx="0" cy="3" rx="60" ry="17" fill="#FFE6C2" opacity="0.85" />
-            {/* Quilted pillow stitches */}
-            <path d="M-40 -6 Q0 8 40 -6" fill="none" stroke="#E8BA84" strokeWidth="1.6" strokeDasharray="5 4" />
-            {/* Front dipped entry lip (drawn behind Boss? No, kept gentle below sleeping paws!) */}
-            <path
-              d="M-90 0 Q-86 32 0 32 Q86 32 90 0 Q72 19 0 19 Q-72 19 -90 0 Z"
-              fill="#FF9E6B"
-              stroke="#9B512B"
-              strokeWidth="2.6"
-            />
-            {/* Cute paw emblem on front of bed */}
-            <circle cx="0" cy="25" r="3.8" fill="#FFF3DC" opacity="0.95" />
-            <circle cx="-6.5" cy="21.5" r="1.8" fill="#FFF3DC" opacity="0.95" />
-            <circle cx="6.5" cy="21.5" r="1.8" fill="#FFF3DC" opacity="0.95" />
+          {/* Oversized Plush Boss Pet Bed — BACK LAYER (1.4x Boss width = 188px, Boss lies snugly inside!) */}
+          <g transform="translate(186, 276)">
+            <ellipse cx="0" cy="34" rx="102" ry="20" fill="url(#petShadowGrad)" />
+            <ellipse cx="0" cy="-4" rx="94" ry="38" fill="#F29463" stroke="#9B512B" strokeWidth="2.8" />
+            <ellipse cx="0" cy="0" rx="78" ry="27" fill="#FFF4DE" stroke="#E4B883" strokeWidth="2.2" />
+            <ellipse cx="0" cy="3" rx="64" ry="19" fill="#FFE6C2" opacity="0.88" />
+            <path d="M-42 -6 Q0 8 42 -6" fill="none" stroke="#E8BA84" strokeWidth="1.6" strokeDasharray="5 4" />
           </g>
 
           {/* Decor Slot 5: Bóng đồ chơi (right beside Boss's bed on the floor!) */}
           {hasDecor('toy_ball') && (
-            <g transform="translate(268, 314)">
+            <g transform="translate(284, 312)">
               <ellipse cx="0" cy="14" rx="16" ry="5" fill="url(#petShadowGrad)" />
               <circle cx="0" cy="0" r="14" fill="#FF8647" stroke="#6B3D24" strokeWidth="2.2" />
               <path d="M-12 -5 Q0 5 12 -5" fill="none" stroke="#FFD147" strokeWidth="3.8" />
@@ -742,30 +727,33 @@ export const BossRoom: React.FC<BossRoomProps> = ({
             </g>
           )}
 
-          {/* Food Bowl right beside Boss */}
-          <g transform="translate(486, 306)">
-            <ellipse cx="0" cy="15" rx="31" ry="8" fill="url(#petShadowGrad)" />
-            {hasFoodInBowl && (
-              <g>
-                <ellipse cx="0" cy="-2" rx="19" ry="7" fill="#8C5836" />
-                <circle cx="-8" cy="-4" r="3.5" fill="#D98B43" />
-                <circle cx="-1" cy="-7" r="3.8" fill="#E8A258" />
-                <circle cx="7" cy="-5" r="3.5" fill="#C97932" />
-              </g>
-            )}
-            <path d="M-26 0 Q-24 18 0 18 Q24 18 26 0 Z" fill="#2EC49A" stroke="#1A6E57" strokeWidth="2.4" />
+          {/* Food Bowl right beside Boss (rộng ~45% chiều rộng Boss = 70px, thấy rõ thức ăn bên trong) */}
+          <g transform="translate(502, 298)">
+            <ellipse cx="0" cy="21" rx="40" ry="10" fill="url(#petShadowGrad)" />
+            <path d="M-35 0 Q-32 24 0 24 Q32 24 35 0 Z" fill="#2EC49A" stroke="#1A6E57" strokeWidth="2.6" />
             <ellipse
               cx="0"
               cy="0"
-              rx="26"
-              ry="8"
+              rx="35"
+              ry="11"
               fill={hasFoodInBowl ? '#6DE0BE' : '#DDF7EF'}
               stroke="#1A6E57"
-              strokeWidth="2.4"
+              strokeWidth="2.6"
             />
-            <ellipse cx="0" cy="0" rx="18" ry="4.5" fill={hasFoodInBowl ? '#734427' : '#BDECE0'} opacity="0.9" />
-            {!hasFoodInBowl && (
-              <text x="0" y="12" textAnchor="middle" fill="#FFFFFF" fontSize="8" fontWeight="bold">
+            <ellipse cx="0" cy="0" rx="26" ry="7" fill={hasFoodInBowl ? '#7A4728' : '#BDECE0'} opacity="0.95" />
+            {hasFoodInBowl ? (
+              <g>
+                <ellipse cx="0" cy="-3" rx="23" ry="8" fill="#9C5E34" />
+                <circle cx="-13" cy="-5" r="4.8" fill="#D98B43" stroke="#6B3D24" strokeWidth="1.2" />
+                <circle cx="-4" cy="-9" r="5.2" fill="#E8A258" stroke="#6B3D24" strokeWidth="1.2" />
+                <circle cx="6" cy="-8" r="5" fill="#D47E35" stroke="#6B3D24" strokeWidth="1.2" />
+                <circle cx="14" cy="-4" r="4.5" fill="#E8A258" stroke="#6B3D24" strokeWidth="1.2" />
+                <circle cx="0" cy="-3" r="4.6" fill="#F2B86B" stroke="#6B3D24" strokeWidth="1.2" />
+                <circle cx="-8" cy="-1" r="4.2" fill="#C97932" stroke="#6B3D24" strokeWidth="1.2" />
+                <circle cx="9" cy="-1" r="4.2" fill="#C97932" stroke="#6B3D24" strokeWidth="1.2" />
+              </g>
+            ) : (
+              <text x="0" y="16" textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontWeight="bold">
                 ĐÓI
               </text>
             )}
@@ -774,15 +762,15 @@ export const BossRoom: React.FC<BossRoomProps> = ({
           {isSleeping && <rect x="0" y="0" width="600" height="360" fill="#1F2442" opacity="0.16" />}
         </svg>
 
-        {/* Dropping / Chewing Food Animation directly above Food Bowl (x=486 -> 81%) */}
+        {/* Dropping / Chewing Food Animation directly above Food Bowl (x=502 -> 83.6%) */}
         {(feedingPhase === 'dropping' || feedingPhase === 'chewing') && feedingItem && (
           <div
             className={`pointer-events-none absolute z-30 ${
               feedingPhase === 'dropping' ? 'animate-food-drop' : ''
             }`}
             style={{
-              left: '81%',
-              bottom: '16%',
+              left: '83.6%',
+              bottom: '18%',
               transform: feedingPhase === 'chewing' ? 'translate(-50%, 4px) scale(0.72)' : undefined,
             }}
           >
@@ -790,16 +778,16 @@ export const BossRoom: React.FC<BossRoomProps> = ({
           </div>
         )}
 
-        {/* Transparent PNG Boss + Anatomical Accessories: sits ON rug (awake) or INSIDE oversized bed (asleep) */}
+        {/* Transparent PNG Boss + Anatomical Accessories: sits ON rug (awake) or snugly INSIDE oversized bed (asleep) */}
         <div
           className="absolute z-20 pointer-events-auto transition-all duration-700 ease-in-out flex items-end justify-center"
           style={
             isSleepPose
               ? {
-                  left: '30.6%',
-                  bottom: '16.8%',
-                  width: '21.5%',
-                  height: '24%',
+                  left: '31%',
+                  bottom: '18.5%',
+                  width: '22.4%',
+                  height: '25%',
                   transform: 'translateX(-50%)',
                 }
               : {
@@ -819,11 +807,26 @@ export const BossRoom: React.FC<BossRoomProps> = ({
             isJumping={isJumping}
             isExcited={isExcited}
             feedingPhase={feedingPhase}
-            showGroundShadow={true}
+            showGroundShadow={!isSleepPose}
             onTap={handleTapPet}
             className="w-full h-full"
           />
         </div>
+
+        {/* Bed FRONT RIM overlay (z-25): covers Boss's lower paws when sleeping! */}
+        <svg viewBox="0 0 600 360" className="absolute inset-0 w-full h-full z-[25] pointer-events-none">
+          <g transform="translate(186, 276)">
+            <path
+              d="M-94 0 Q-90 36 0 36 Q90 36 94 0 Q76 21 0 21 Q-76 21 -94 0 Z"
+              fill="#FF9E6B"
+              stroke="#9B512B"
+              strokeWidth="2.6"
+            />
+            <circle cx="0" cy="28" r="4" fill="#FFF3DC" opacity="0.95" />
+            <circle cx="-7" cy="24.5" r="2" fill="#FFF3DC" opacity="0.95" />
+            <circle cx="7" cy="24.5" r="2" fill="#FFF3DC" opacity="0.95" />
+          </g>
+        </svg>
       </div>
 
       {/* Speech Bubble floating near top center */}

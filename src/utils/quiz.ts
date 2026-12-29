@@ -17,15 +17,14 @@ export function generateQuiz(hskFilter: number, totalQuestions = 10): QuizQuesti
   const chosen = pool.slice(0, count);
   const types: QuestionType[] = shuffle(
     Array.from({ length: count }, (_, idx) =>
-      idx % 3 === 0 ? 'pick_meaning' : idx % 3 === 1 ? 'pick_hanzi' : 'odd_one_out'
+      idx % 2 === 0 ? 'pick_meaning' : 'pick_hanzi'
     )
   );
 
   return chosen.map((word, idx) => {
     const type = types[idx];
     if (type === 'pick_meaning') return buildPickMeaning(idx, word, pool);
-    if (type === 'pick_hanzi') return buildPickHanzi(idx, word, pool);
-    return buildOddOneOut(idx, word, pool);
+    return buildPickHanzi(idx, word, pool);
   });
 }
 

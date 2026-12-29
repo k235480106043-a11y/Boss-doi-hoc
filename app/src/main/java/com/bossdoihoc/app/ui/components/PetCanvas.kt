@@ -273,16 +273,31 @@ fun BossRoomView(
     ) {
         val roomW = maxWidth
         val roomH = maxHeight
+        val bossAwakeHDp = roomH * 0.44f
+        val bossAwakeWDp = bossAwakeHDp
+        val bossSleepWDp = bossAwakeWDp * 0.84f
+        val bossSleepHDp = bossAwakeHDp * 0.60f
+        val bedWDp = bossSleepWDp * 1.40f
+        val bedHDp = bedWDp * 0.42f
+        val bedCenterXFrac = 0.30f
+        val bedCenterYFrac = 0.76f
+        val awakeCenterXFrac = 0.62f
 
-        // Căn phòng đầy đủ các vị trí trang trí cố định & giường ngủ lớn (~1.4x thân Boss)
+        // Căn phòng đồng bộ 100% với bản Web — mọi kích thước tính theo % phòng và % khung Boss
         Canvas(modifier = Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
             val floorY = h * 0.67f
+            val bossAwakeH = h * 0.44f
+            val bossAwakeW = bossAwakeH
+            val bossSleepW = bossAwakeW * 0.84f
+            val bedW = bossSleepW * 1.40f
+            val bedH = bedW * 0.42f
+            val strokeUnit = (w / 360f).coerceAtLeast(1f)
 
             // Tường sọc
             drawRect(if (isSleeping) Color(0xFFE6E2F0) else Color(0xFFFFF4E2), size = Size(w, floorY))
-            val stripeW = 26f
+            val stripeW = w * 0.06f
             var sx = 0f
             while (sx < w) {
                 drawRect(
@@ -295,9 +310,10 @@ fun BossRoomView(
             }
 
             // Len chân tường
-            drawRect(if (isSleeping) Color(0xFFCFC8DC) else Color(0xFFFFE4BF), Offset(0f, floorY - 20f), Size(w, 20f))
-            drawLine(if (isSleeping) Color(0xFF9F96B0) else Color(0xFFE4B883), Offset(0f, floorY - 20f), Offset(w, floorY - 20f), 3f)
-            drawLine(Color(0xFF9B6E47), Offset(0f, floorY), Offset(w, floorY), 2.5f)
+            val baseboardH = h * 0.072f
+            drawRect(if (isSleeping) Color(0xFFCFC8DC) else Color(0xFFFFE4BF), Offset(0f, floorY - baseboardH), Size(w, baseboardH))
+            drawLine(if (isSleeping) Color(0xFF9F96B0) else Color(0xFFE4B883), Offset(0f, floorY - baseboardH), Offset(w, floorY - baseboardH), 2.2f * strokeUnit)
+            drawLine(Color(0xFF9B6E47), Offset(0f, floorY), Offset(w, floorY), 2f * strokeUnit)
 
             // Sàn gỗ
             drawRect(
@@ -311,35 +327,36 @@ fun BossRoomView(
                 size = Size(w, h - floorY)
             )
             val plankLine = Color(0x557A4F2C)
-            drawLine(plankLine, Offset(0f, floorY + (h - floorY) * 0.30f), Offset(w, floorY + (h - floorY) * 0.30f), 2f)
-            drawLine(plankLine, Offset(0f, floorY + (h - floorY) * 0.62f), Offset(w, floorY + (h - floorY) * 0.62f), 2f)
+            drawLine(plankLine, Offset(0f, floorY + (h - floorY) * 0.30f), Offset(w, floorY + (h - floorY) * 0.30f), 1.4f * strokeUnit)
+            drawLine(plankLine, Offset(0f, floorY + (h - floorY) * 0.62f), Offset(w, floorY + (h - floorY) * 0.62f), 1.4f * strokeUnit)
 
             // Kệ sách
             val shX = w * 0.67f
             val shY = h * 0.38f
             val shW = w * 0.25f
-            drawRoundRect(Color(0xFFC9925B), Offset(shX, shY), Size(shW, 9f), CornerRadius(4f, 4f))
-            drawRoundRect(Color(0xFF7A4F2C), Offset(shX, shY), Size(shW, 9f), CornerRadius(4f, 4f), style = Stroke(1.8f))
-            drawRect(PeachPrimary, Offset(shX + 10f, shY - 28f), Size(11f, 28f))
-            drawRect(MintPrimary, Offset(shX + 23f, shY - 23f), Size(10f, 23f))
-            drawRect(SunnyYellow, Offset(shX + 35f, shY - 26f), Size(10f, 26f))
+            val shH = h * 0.026f
+            drawRoundRect(Color(0xFFC9925B), Offset(shX, shY), Size(shW, shH), CornerRadius(3f * strokeUnit, 3f * strokeUnit))
+            drawRoundRect(Color(0xFF7A4F2C), Offset(shX, shY), Size(shW, shH), CornerRadius(3f * strokeUnit, 3f * strokeUnit), style = Stroke(1.4f * strokeUnit))
+            drawRect(PeachPrimary, Offset(shX + shW * 0.10f, shY - h * 0.095f), Size(shW * 0.11f, h * 0.095f))
+            drawRect(MintPrimary, Offset(shX + shW * 0.24f, shY - h * 0.078f), Size(shW * 0.10f, h * 0.078f))
+            drawRect(SunnyYellow, Offset(shX + shW * 0.37f, shY - h * 0.088f), Size(shW * 0.10f, h * 0.088f))
 
             // Cửa sổ có rèm
-            val winX = w * 0.06f
-            val winY = h * 0.14f
-            val winW = w * 0.23f
+            val winX = w * 0.08f
+            val winY = h * 0.13f
+            val winW = w * 0.22f
             val winH = h * 0.28f
             if (!isSleeping) {
                 val beam = Path().apply {
-                    moveTo(winX + 6f, winY + winH)
-                    lineTo(winX + winW - 4f, winY + winH)
-                    lineTo(winX + winW + 52f, h * 0.88f)
-                    lineTo(winX + 20f, h * 0.88f)
+                    moveTo(winX + winW * 0.06f, winY + winH)
+                    lineTo(winX + winW * 0.96f, winY + winH)
+                    lineTo(winX + winW * 1.65f, h * 0.88f)
+                    lineTo(winX + winW * 0.24f, h * 0.88f)
                     close()
                 }
                 drawPath(beam, Color(0x36FFF7C2))
             }
-            drawRoundRect(Color(0xFFD59A62), Offset(winX - 5f, winY - 5f), Size(winW + 10f, winH + 10f), CornerRadius(12f, 12f))
+            drawRoundRect(Color(0xFFD59A62), Offset(winX - 4f * strokeUnit, winY - 4f * strokeUnit), Size(winW + 8f * strokeUnit, winH + 8f * strokeUnit), CornerRadius(9f * strokeUnit, 9f * strokeUnit))
             drawRoundRect(
                 brush = Brush.verticalGradient(
                     colors = if (isSleeping) listOf(Color(0xFF2E3A6B), Color(0xFF546199))
@@ -349,178 +366,261 @@ fun BossRoomView(
                 ),
                 topLeft = Offset(winX, winY),
                 size = Size(winW, winH),
-                cornerRadius = CornerRadius(9f, 9f)
+                cornerRadius = CornerRadius(7f * strokeUnit, 7f * strokeUnit)
             )
             if (isSleeping) {
-                drawCircle(Color(0xFFFFE680), 10f, Offset(winX + winW * 0.72f, winY + winH * 0.28f))
-                drawCircle(Color(0xFF2E3A6B), 9f, Offset(winX + winW * 0.79f, winY + winH * 0.24f))
+                drawCircle(Color(0xFFFFE680), winW * 0.11f, Offset(winX + winW * 0.72f, winY + winH * 0.26f))
+                drawCircle(Color(0xFF2E3A6B), winW * 0.095f, Offset(winX + winW * 0.78f, winY + winH * 0.22f))
             } else {
-                drawCircle(Color(0xFFFFD952), 10f, Offset(winX + winW * 0.72f, winY + winH * 0.28f))
-                drawOval(Color(0xEEFFFFFF), Offset(winX + 8f, winY + 18f), Size(28f, 14f))
+                drawCircle(Color(0xFFFFD952), winW * 0.11f, Offset(winX + winW * 0.72f, winY + winH * 0.26f))
+                drawOval(Color(0xEEFFFFFF), Offset(winX + winW * 0.10f, winY + winH * 0.22f), Size(winW * 0.34f, winH * 0.15f))
             }
-            drawLine(Color(0xFFD59A62), Offset(winX + winW / 2, winY), Offset(winX + winW / 2, winY + winH), 4.2f)
-            drawLine(Color(0xFFD59A62), Offset(winX, winY + winH / 2), Offset(winX + winW, winY + winH / 2), 4.2f)
+            drawLine(Color(0xFFD59A62), Offset(winX + winW / 2f, winY), Offset(winX + winW / 2f, winY + winH), 3.2f * strokeUnit)
+            drawLine(Color(0xFFD59A62), Offset(winX, winY + winH / 2f), Offset(winX + winW, winY + winH / 2f), 3.2f * strokeUnit)
             val curtainLeft = Path().apply {
-                moveTo(winX - 7f, winY - 7f)
-                quadraticBezierTo(winX + 14f, winY + winH * 0.35f, winX + 5f, winY + winH + 8f)
-                lineTo(winX - 13f, winY + winH + 8f)
-                lineTo(winX - 13f, winY - 7f)
+                moveTo(winX - winW * 0.06f, winY - winH * 0.06f)
+                quadraticBezierTo(winX + winW * 0.16f, winY + winH * 0.35f, winX + winW * 0.05f, winY + winH * 1.08f)
+                lineTo(winX - winW * 0.14f, winY + winH * 1.08f)
+                lineTo(winX - winW * 0.14f, winY - winH * 0.06f)
                 close()
             }
             val curtainRight = Path().apply {
-                moveTo(winX + winW + 7f, winY - 7f)
-                quadraticBezierTo(winX + winW - 14f, winY + winH * 0.35f, winX + winW - 5f, winY + winH + 8f)
-                lineTo(winX + winW + 13f, winY + winH + 8f)
-                lineTo(winX + winW + 13f, winY - 7f)
+                moveTo(winX + winW * 1.06f, winY - winH * 0.06f)
+                quadraticBezierTo(winX + winW * 0.84f, winY + winH * 0.35f, winX + winW * 0.95f, winY + winH * 1.08f)
+                lineTo(winX + winW * 1.14f, winY + winH * 1.08f)
+                lineTo(winX + winW * 1.14f, winY - winH * 0.06f)
                 close()
             }
             drawPath(curtainLeft, Color(0xFF63D2B2))
             drawPath(curtainRight, Color(0xFF63D2B2))
-            drawRoundRect(Color(0xFF9E6A3E), Offset(winX - 16f, winY - 11f), Size(winW + 32f, 6f), CornerRadius(3f, 3f))
+            drawRoundRect(Color(0xFF9E6A3E), Offset(winX - winW * 0.18f, winY - winH * 0.10f), Size(winW * 1.36f, winH * 0.065f), CornerRadius(3f * strokeUnit, 3f * strokeUnit))
 
             // Decor: Đèn lồng đỏ (góc trên phải)
             if ("lantern" in activeDecor) {
-                val lx = w * 0.89f
-                drawLine(Color(0xFF7A4B2A), Offset(lx, 0f), Offset(lx, 30f), 3.5f)
-                drawOval(LanternRed, Offset(lx - 21f, 28f), Size(42f, 34f))
-                drawOval(Color(0xFF8C2626), Offset(lx - 21f, 28f), Size(42f, 34f), style = Stroke(2.2f))
-                drawRect(SunnyYellow, Offset(lx - 9f, 25f), Size(18f, 5.5f))
-                drawRect(SunnyYellow, Offset(lx - 9f, 60f), Size(18f, 5.5f))
-                drawLine(SunnyYellow, Offset(lx, 65.5f), Offset(lx, 84f), 3.5f)
+                val lx = w * 0.88f
+                val lW = bossAwakeW * 0.34f
+                val lH = lW * 0.80f
+                val topY = h * 0.09f
+                drawLine(Color(0xFF7A4B2A), Offset(lx, 0f), Offset(lx, topY), 2.4f * strokeUnit)
+                drawOval(LanternRed, Offset(lx - lW * 0.5f, topY), Size(lW, lH))
+                drawOval(Color(0xFF8C2626), Offset(lx - lW * 0.5f, topY), Size(lW, lH), style = Stroke(1.8f * strokeUnit))
+                drawRect(SunnyYellow, Offset(lx - lW * 0.22f, topY - lH * 0.10f), Size(lW * 0.44f, lH * 0.16f))
+                drawRect(SunnyYellow, Offset(lx - lW * 0.22f, topY + lH * 0.94f), Size(lW * 0.44f, lH * 0.16f))
+                drawLine(SunnyYellow, Offset(lx, topY + lH * 1.10f), Offset(lx, topY + lH * 1.55f), 2.4f * strokeUnit)
             }
 
-            // Decor: Chậu cây xanh (góc trái sàn gỗ)
+            // Decor: Chậu cây xanh (cao ~80% chiều cao Boss, đặt trên sàn góc trái, không bị che)
             if ("plant" in activeDecor) {
-                val px = w * 0.08f
-                val py = floorY + 8f
-                drawOval(Color(0xFF2EC49A), Offset(px - 22f, py - 68f), Size(22f, 36f))
-                drawOval(Color(0xFF46D6AE), Offset(px - 6f, py - 78f), Size(24f, 42f))
-                drawOval(Color(0xFF26AD87), Offset(px + 6f, py - 62f), Size(20f, 32f))
+                val plantH = bossAwakeH * 0.80f
+                val px = w * 0.095f
+                val py = floorY + (h - floorY) * 0.16f
+                val potW = plantH * 0.40f
+                val potH = plantH * 0.36f
+                val rimH = plantH * 0.09f
+
+                // Bóng dưới chậu
+                drawOval(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color(0x384A2F1C), Color.Transparent),
+                        center = Offset(px, py + plantH * 0.02f),
+                        radius = potW * 0.72f
+                    ),
+                    topLeft = Offset(px - potW * 0.65f, py - plantH * 0.03f),
+                    size = Size(potW * 1.30f, plantH * 0.10f)
+                )
+
+                // Lá trái, phải, giữa (tỉ lệ theo plantH)
+                rotate(degrees = -24f, pivot = Offset(px - potW * 0.36f, py - potH - plantH * 0.22f)) {
+                    drawOval(
+                        Color(0xFF2EC49A),
+                        Offset(px - potW * 0.68f, py - potH - plantH * 0.48f),
+                        Size(plantH * 0.26f, plantH * 0.52f)
+                    )
+                    drawOval(
+                        Color(0xFF1E7B61),
+                        Offset(px - potW * 0.68f, py - potH - plantH * 0.48f),
+                        Size(plantH * 0.26f, plantH * 0.52f),
+                        style = Stroke(1.6f * strokeUnit)
+                    )
+                }
+                rotate(degrees = 24f, pivot = Offset(px + potW * 0.36f, py - potH - plantH * 0.19f)) {
+                    drawOval(
+                        Color(0xFF26AD87),
+                        Offset(px + potW * 0.06f, py - potH - plantH * 0.43f),
+                        Size(plantH * 0.24f, plantH * 0.46f)
+                    )
+                    drawOval(
+                        Color(0xFF1E7B61),
+                        Offset(px + potW * 0.06f, py - potH - plantH * 0.43f),
+                        Size(plantH * 0.24f, plantH * 0.46f),
+                        style = Stroke(1.6f * strokeUnit)
+                    )
+                }
+                drawOval(
+                    Color(0xFF46D6AE),
+                    Offset(px - plantH * 0.15f, py - plantH),
+                    Size(plantH * 0.30f, plantH * 0.60f)
+                )
+                drawOval(
+                    Color(0xFF1E7B61),
+                    Offset(px - plantH * 0.15f, py - plantH),
+                    Size(plantH * 0.30f, plantH * 0.60f),
+                    style = Stroke(1.6f * strokeUnit)
+                )
+
+                // Thân chậu & miệng chậu
                 val potPath = Path().apply {
-                    moveTo(px - 17f, py - 32f)
-                    lineTo(px + 17f, py - 32f)
-                    lineTo(px + 13f, py + 4f)
-                    lineTo(px - 13f, py + 4f)
+                    moveTo(px - potW * 0.50f, py - potH)
+                    lineTo(px + potW * 0.50f, py - potH)
+                    lineTo(px + potW * 0.37f, py)
+                    lineTo(px - potW * 0.37f, py)
                     close()
                 }
                 drawPath(potPath, PeachPrimary)
-                drawPath(potPath, OutlineBrown, style = Stroke(2.2f, join = StrokeJoin.Round))
-                drawRoundRect(Color(0xFFFFA473), Offset(px - 20f, py - 38f), Size(40f, 9f), CornerRadius(5f, 5f))
+                drawPath(potPath, Color(0xFF8E4721), style = Stroke(1.8f * strokeUnit, join = StrokeJoin.Round))
+                drawRoundRect(
+                    Color(0xFFFF9E6B),
+                    Offset(px - potW * 0.58f, py - potH - rimH * 0.65f),
+                    Size(potW * 1.16f, rimH),
+                    CornerRadius(rimH * 0.45f, rimH * 0.45f)
+                )
+                drawRoundRect(
+                    Color(0xFF8E4721),
+                    Offset(px - potW * 0.58f, py - potH - rimH * 0.65f),
+                    Size(potW * 1.16f, rimH),
+                    CornerRadius(rimH * 0.45f, rimH * 0.45f),
+                    style = Stroke(1.6f * strokeUnit)
+                )
             }
 
             // Decor: Đèn ngủ ấm áp (cạnh giường ngủ Boss)
             if ("night_lamp" in activeDecor) {
-                val lx = w * 0.42f
-                val ly = floorY + 12f
+                val lx = w * 0.48f
+                val ly = floorY + (h - floorY) * 0.10f
+                val lampScale = bossAwakeH * 0.36f
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(Color(if (isSleeping) 0x99FFE675 else 0x55FFE675), Color.Transparent),
-                        center = Offset(lx, ly - 32f),
-                        radius = 48f
+                        center = Offset(lx, ly - lampScale * 0.7f),
+                        radius = lampScale * 1.1f
                     ),
-                    radius = 48f,
-                    center = Offset(lx, ly - 32f)
+                    radius = lampScale * 1.1f,
+                    center = Offset(lx, ly - lampScale * 0.7f)
                 )
-                drawRoundRect(Color(0xFFC9925B), Offset(lx - 15f, ly - 10f), Size(30f, 5f), CornerRadius(2f, 2f))
-                drawLine(Color(0xFF7A4F2C), Offset(lx - 10f, ly - 5f), Offset(lx - 12f, ly + 8f), 2.5f)
-                drawLine(Color(0xFF7A4F2C), Offset(lx + 10f, ly - 5f), Offset(lx + 12f, ly + 8f), 2.5f)
-                drawRect(Color(0xFFB97E4B), Offset(lx - 3f, ly - 22f), Size(6f, 12f))
+                drawRoundRect(Color(0xFFC9925B), Offset(lx - lampScale * 0.34f, ly - lampScale * 0.22f), Size(lampScale * 0.68f, lampScale * 0.12f), CornerRadius(2f * strokeUnit, 2f * strokeUnit))
+                drawLine(Color(0xFF7A4F2C), Offset(lx - lampScale * 0.22f, ly - lampScale * 0.10f), Offset(lx - lampScale * 0.26f, ly + lampScale * 0.20f), 2f * strokeUnit)
+                drawLine(Color(0xFF7A4F2C), Offset(lx + lampScale * 0.22f, ly - lampScale * 0.10f), Offset(lx + lampScale * 0.26f, ly + lampScale * 0.20f), 2f * strokeUnit)
+                drawRect(Color(0xFFB97E4B), Offset(lx - lampScale * 0.07f, ly - lampScale * 0.48f), Size(lampScale * 0.14f, lampScale * 0.26f))
                 val shade = Path().apply {
-                    moveTo(lx - 11f, ly - 38f)
-                    lineTo(lx + 11f, ly - 38f)
-                    lineTo(lx + 15f, ly - 22f)
-                    lineTo(lx - 15f, ly - 22f)
+                    moveTo(lx - lampScale * 0.25f, ly - lampScale * 0.86f)
+                    lineTo(lx + lampScale * 0.25f, ly - lampScale * 0.86f)
+                    lineTo(lx + lampScale * 0.35f, ly - lampScale * 0.48f)
+                    lineTo(lx - lampScale * 0.35f, ly - lampScale * 0.48f)
                     close()
                 }
                 drawPath(shade, Color(0xFFFFE999))
-                drawPath(shade, Color(0xFFC98B20), style = Stroke(2f))
+                drawPath(shade, Color(0xFFC98B20), style = Stroke(1.6f * strokeUnit))
             }
 
-            // Giường ngủ lớn cho Boss (~1.4x thân chó/mèo, nằm lọt hoàn toàn bên trong!)
-            val bedX = w * 0.25f
-            val bedY = floorY + (h - floorY) * 0.36f
-            val bedW = w * 0.40f
-            val bedH = 66f
+            // Giường ngủ lớn — LỚP SAU (rộng đúng 1.4x chiều rộng Boss khi ngủ, vẽ phía sau Boss)
+            val bedX = w * bedCenterXFrac
+            val bedY = h * bedCenterYFrac
             drawOval(
                 brush = Brush.radialGradient(
                     colors = listOf(Color(0x464A2F1C), Color.Transparent),
-                    center = Offset(bedX, bedY + bedH * 0.42f),
+                    center = Offset(bedX, bedY + bedH * 0.44f),
                     radius = bedW * 0.56f
                 ),
-                topLeft = Offset(bedX - bedW * 0.56f, bedY + 12f),
-                size = Size(bedW * 1.12f, 30f)
+                topLeft = Offset(bedX - bedW * 0.56f, bedY + bedH * 0.16f),
+                size = Size(bedW * 1.12f, bedH * 0.46f)
             )
             drawOval(Color(0xFFF29463), Offset(bedX - bedW / 2f, bedY - bedH / 2f), Size(bedW, bedH))
-            drawOval(Color(0xFF9B512B), Offset(bedX - bedW / 2f, bedY - bedH / 2f), Size(bedW, bedH), style = Stroke(2.6f))
-            drawOval(Color(0xFFFFF4DE), Offset(bedX - bedW * 0.41f, bedY - bedH * 0.35f), Size(bedW * 0.82f, bedH * 0.68f))
+            drawOval(Color(0xFF9B512B), Offset(bedX - bedW / 2f, bedY - bedH / 2f), Size(bedW, bedH), style = Stroke(2.2f * strokeUnit))
+            drawOval(Color(0xFFFFF4DE), Offset(bedX - bedW * 0.41f, bedY - bedH * 0.36f), Size(bedW * 0.82f, bedH * 0.70f))
+            drawOval(Color(0xFFE4B883), Offset(bedX - bedW * 0.41f, bedY - bedH * 0.36f), Size(bedW * 0.82f, bedH * 0.70f), style = Stroke(1.4f * strokeUnit))
             drawOval(Color(0xFFFFE6C2), Offset(bedX - bedW * 0.33f, bedY - bedH * 0.24f), Size(bedW * 0.66f, bedH * 0.48f))
-            val bedLip = Path().apply {
-                moveTo(bedX - bedW / 2f, bedY)
-                quadraticBezierTo(bedX - bedW * 0.46f, bedY + bedH * 0.50f, bedX, bedY + bedH * 0.50f)
-                quadraticBezierTo(bedX + bedW * 0.46f, bedY + bedH * 0.50f, bedX + bedW / 2f, bedY)
-                quadraticBezierTo(bedX + bedW * 0.40f, bedY + bedH * 0.28f, bedX, bedY + bedH * 0.28f)
-                quadraticBezierTo(bedX - bedW * 0.40f, bedY + bedH * 0.28f, bedX - bedW / 2f, bedY)
-                close()
-            }
-            drawPath(bedLip, Color(0xFFFF9E6B))
-            drawPath(bedLip, Color(0xFF9B512B), style = Stroke(2.4f, join = StrokeJoin.Round))
-            drawCircle(Color(0xFFFFF3DC), 3.4f, Offset(bedX, bedY + bedH * 0.39f))
 
             // Decor: Bóng đồ chơi (cạnh giường ngủ)
             if ("toy_ball" in activeDecor) {
-                val tx = w * 0.41f
-                val ty = floorY + (h - floorY) * 0.62f
-                drawCircle(Color(0xFF4A2F1C).copy(alpha = 0.22f), 11f, Offset(tx, ty + 11f))
-                drawCircle(PeachPrimary, 14f, Offset(tx, ty))
-                drawArc(SunnyYellow, 20f, 140f, false, Offset(tx - 12f, ty - 12f), Size(24f, 24f), style = Stroke(3.5f))
-                drawCircle(Color(0xFF6B3D24), 14f, Offset(tx, ty), style = Stroke(2.2f))
+                val tx = w * 0.47f
+                val ty = h * 0.87f
+                val ballR = bossAwakeW * 0.095f
+                drawCircle(Color(0xFF4A2F1C).copy(alpha = 0.22f), ballR * 0.85f, Offset(tx, ty + ballR * 0.85f))
+                drawCircle(PeachPrimary, ballR, Offset(tx, ty))
+                drawArc(SunnyYellow, 20f, 140f, false, Offset(tx - ballR * 0.85f, ty - ballR * 0.85f), Size(ballR * 1.7f, ballR * 1.7f), style = Stroke(2.4f * strokeUnit))
+                drawCircle(Color(0xFF6B3D24), ballR, Offset(tx, ty), style = Stroke(1.6f * strokeUnit))
             }
 
-            // Thảm tròn giữa-phải (Boss ngồi đúng trên thảm!)
-            val rugX = w * 0.62f
-            val rugY = floorY + (h - floorY) * 0.56f
+            // Thảm tròn giữa-phải (tỉ lệ theo chiều rộng Boss)
+            val rugX = w * awakeCenterXFrac
+            val rugY = h * 0.855f
+            val rugW = bossAwakeW * if ("rug" in activeDecor) 1.24f else 1.12f
+            val rugH = rugW * 0.25f
             if ("rug" in activeDecor) {
-                drawOval(Color(0xFFFFFDF8), Offset(rugX - 92f, rugY - 24f), Size(184f, 48f))
-                drawOval(Color(0xFFF0A8B8), Offset(rugX - 92f, rugY - 24f), Size(184f, 48f), style = Stroke(3.5f))
-                drawOval(Color(0xFFFFE6EE), Offset(rugX - 72f, rugY - 17f), Size(144f, 34f))
+                drawOval(Color(0xFFFFFDF8), Offset(rugX - rugW * 0.5f, rugY - rugH * 0.5f), Size(rugW, rugH))
+                drawOval(Color(0xFFF0A8B8), Offset(rugX - rugW * 0.5f, rugY - rugH * 0.5f), Size(rugW, rugH), style = Stroke(2.4f * strokeUnit))
+                drawOval(Color(0xFFFFE6EE), Offset(rugX - rugW * 0.39f, rugY - rugH * 0.36f), Size(rugW * 0.78f, rugH * 0.72f))
             } else {
-                drawOval(Color(0xFFFFE1B8), Offset(rugX - 84f, rugY - 22f), Size(168f, 44f))
-                drawOval(Color(0xFFE0A96E), Offset(rugX - 84f, rugY - 22f), Size(168f, 44f), style = Stroke(2.6f))
-                drawOval(Color(0xFFFFF2DC), Offset(rugX - 64f, rugY - 15f), Size(128f, 30f))
+                drawOval(Color(0xFFFFE1B8), Offset(rugX - rugW * 0.5f, rugY - rugH * 0.5f), Size(rugW, rugH))
+                drawOval(Color(0xFFE0A96E), Offset(rugX - rugW * 0.5f, rugY - rugH * 0.5f), Size(rugW, rugH), style = Stroke(2f * strokeUnit))
+                drawOval(Color(0xFFFFF2DC), Offset(rugX - rugW * 0.38f, rugY - rugH * 0.34f), Size(rugW * 0.76f, rugH * 0.68f))
             }
 
-            // Bát ăn bên cạnh Boss
-            val bx = w * 0.87f
-            val by = floorY + (h - floorY) * 0.53f
+            // Bát ăn bên cạnh Boss (rộng đúng ~45% chiều rộng Boss, thấy rõ thức ăn bên trong)
+            val bowlW = bossAwakeW * 0.45f
+            val bowlH = bowlW * 0.42f
+            val bx = w * 0.855f
+            val by = h * 0.825f
             drawOval(
                 brush = Brush.radialGradient(
                     colors = listOf(Color(0x404A2F1C), Color.Transparent),
-                    center = Offset(bx, by + 13f),
-                    radius = 28f
+                    center = Offset(bx, by + bowlH * 0.62f),
+                    radius = bowlW * 0.58f
                 ),
-                topLeft = Offset(bx - 28f, by + 5f),
-                size = Size(56f, 15f)
+                topLeft = Offset(bx - bowlW * 0.56f, by + bowlH * 0.34f),
+                size = Size(bowlW * 1.12f, bowlH * 0.48f)
             )
-            if (hasFoodInBowl) {
-                drawOval(Color(0xFF8C5836), Offset(bx - 16f, by - 11f), Size(32f, 11f))
-                drawCircle(Color(0xFFD98B43), 3.4f, Offset(bx - 7f, by - 8f))
-                drawCircle(Color(0xFFE8A258), 3.8f, Offset(bx + 2f, by - 10f))
-                drawCircle(Color(0xFFC97932), 3.4f, Offset(bx + 8f, by - 7f))
-            }
             val bowlPath = Path().apply {
-                moveTo(bx - 23f, by - 3f)
-                quadraticBezierTo(bx - 21f, by + 14f, bx, by + 14f)
-                quadraticBezierTo(bx + 21f, by + 14f, bx + 23f, by - 3f)
+                moveTo(bx - bowlW * 0.50f, by)
+                quadraticBezierTo(bx - bowlW * 0.45f, by + bowlH * 0.72f, bx, by + bowlH * 0.72f)
+                quadraticBezierTo(bx + bowlW * 0.45f, by + bowlH * 0.72f, bx + bowlW * 0.50f, by)
                 close()
             }
             drawPath(bowlPath, MintPrimary)
-            drawPath(bowlPath, Color(0xFF1A6E57), style = Stroke(2.2f))
+            drawPath(bowlPath, Color(0xFF1A6E57), style = Stroke(1.9f * strokeUnit))
             drawOval(
                 color = if (hasFoodInBowl) Color(0xFF6DE0BE) else Color(0xFFDDF7EF),
-                topLeft = Offset(bx - 23f, by - 9.5f),
-                size = Size(46f, 12.5f)
+                topLeft = Offset(bx - bowlW * 0.50f, by - bowlH * 0.28f),
+                size = Size(bowlW, bowlH * 0.56f)
             )
-            drawOval(Color(0xFF1A6E57), Offset(bx - 23f, by - 9.5f), Size(46f, 12.5f), style = Stroke(2.2f))
+            drawOval(
+                Color(0xFF1A6E57),
+                Offset(bx - bowlW * 0.50f, by - bowlH * 0.28f),
+                Size(bowlW, bowlH * 0.56f),
+                style = Stroke(1.9f * strokeUnit)
+            )
+            drawOval(
+                color = if (hasFoodInBowl) Color(0xFF7A4728) else Color(0xFFBDECE0),
+                topLeft = Offset(bx - bowlW * 0.37f, by - bowlH * 0.18f),
+                size = Size(bowlW * 0.74f, bowlH * 0.36f)
+            )
+            if (hasFoodInBowl) {
+                val kr = bowlW * 0.068f
+                drawOval(Color(0xFF9C5E34), Offset(bx - bowlW * 0.33f, by - bowlH * 0.30f), Size(bowlW * 0.66f, bowlH * 0.38f))
+                val kibbles = listOf(
+                    Triple(bx - bowlW * 0.19f, by - bowlH * 0.14f, Color(0xFFD98B43)),
+                    Triple(bx - bowlW * 0.06f, by - bowlH * 0.26f, Color(0xFFE8A258)),
+                    Triple(bx + bowlW * 0.09f, by - bowlH * 0.23f, Color(0xFFD47E35)),
+                    Triple(bx + bowlW * 0.20f, by - bowlH * 0.12f, Color(0xFFE8A258)),
+                    Triple(bx, by - bowlH * 0.08f, Color(0xFFF2B86B)),
+                    Triple(bx - bowlW * 0.12f, by - bowlH * 0.03f, Color(0xFFC97932)),
+                    Triple(bx + bowlW * 0.12f, by - bowlH * 0.03f, Color(0xFFC97932))
+                )
+                kibbles.forEach { (kx, ky, col) ->
+                    drawCircle(col, kr, Offset(kx, ky))
+                    drawCircle(Color(0xFF6B3D24), kr, Offset(kx, ky), style = Stroke(1.0f * strokeUnit))
+                }
+            }
 
             if (isSleeping) {
                 drawRect(Color(0x261F2442), size = Size(w, h))
@@ -532,36 +632,41 @@ fun BossRoomView(
             Box(
                 modifier = Modifier
                     .offset(x = roomW * 0.45f, y = roomH * 0.16f)
-                    .size(width = 40.dp, height = 52.dp)
+                    .size(width = roomW * 0.11f, height = roomH * 0.18f)
                     .background(Color(0xFFFFFDF5), RoundedCornerShape(5.dp))
-                    .border(2.2.dp, Color(0xFF7A4F2C), RoundedCornerShape(5.dp)),
+                    .border(2.dp, Color(0xFF7A4F2C), RoundedCornerShape(5.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("学", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = CocoaInk)
+                    Text("学", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = CocoaInk)
                     Text("Học", fontSize = 8.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF8A6A52))
                 }
             }
         }
 
-        // Boss PNG trong suốt + Phụ kiện vẽ trực tiếp lên người Boss
+        // Boss PNG trong suốt + Phụ kiện vẽ trực tiếp lên người Boss (kích thước & vị trí hoàn toàn theo %)
         val bossSizeW by animateDpAsState(
-            targetValue = if (isSleepPose) 102.dp else 136.dp,
+            targetValue = if (isSleepPose) bossSleepWDp else bossAwakeWDp,
             animationSpec = tween(420),
             label = "boss_w"
         )
         val bossSizeH by animateDpAsState(
-            targetValue = if (isSleepPose) 72.dp else 136.dp,
+            targetValue = if (isSleepPose) bossSleepHDp else bossAwakeHDp,
             animationSpec = tween(420),
             label = "boss_h"
         )
         val bossTargetX by animateDpAsState(
-            targetValue = if (isSleepPose) (roomW * 0.25f - bossSizeW / 2) else (roomW * 0.62f - bossSizeW / 2),
+            targetValue = if (isSleepPose) (roomW * bedCenterXFrac - bossSizeW / 2) else (roomW * awakeCenterXFrac - bossSizeW / 2),
             animationSpec = tween(480),
             label = "boss_x"
         )
         val bossTargetY by animateDpAsState(
-            targetValue = if (isSleepPose) (roomH * 0.785f - bossSizeH) else (roomH * 0.875f - bossSizeH),
+            targetValue = if (isSleepPose) {
+                // Nằm gọn sâu trong lòng giường ngủ, viền trước giường che phần chân
+                roomH * bedCenterYFrac + bedHDp * 0.25f - bossSizeH
+            } else {
+                roomH * 0.875f - bossSizeH
+            },
             animationSpec = tween(480),
             label = "boss_y"
         )
@@ -580,23 +685,25 @@ fun BossRoomView(
                 },
             contentAlignment = Alignment.BottomCenter
         ) {
-            // Bóng mờ hình bầu dục dưới chân Boss
-            Canvas(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .width(bossSizeW * if (isSleepPose) 0.86f else 0.74f)
-                    .height(15.dp)
-            ) {
-                val shadowScale = (1f + jumpOffsetY.value / 120f).coerceIn(0.65f, 1.0f)
-                drawOval(
-                    brush = Brush.radialGradient(
-                        colors = listOf(Color(0x524A2F1C), Color(0x284A2F1C), Color.Transparent),
-                        center = Offset(size.width / 2f, size.height / 2f),
-                        radius = size.width * 0.5f * shadowScale
-                    ),
-                    topLeft = Offset(size.width * (1f - shadowScale) / 2f, 0f),
-                    size = Size(size.width * shadowScale, size.height)
-                )
+            // Bóng mờ hình bầu dục dưới chân Boss (ẩn khi đang nằm trong lòng giường mềm)
+            if (!isSleepPose) {
+                Canvas(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .width(bossSizeW * 0.74f)
+                        .height(bossSizeH * 0.11f)
+                ) {
+                    val shadowScale = (1f + jumpOffsetY.value / 120f).coerceIn(0.65f, 1.0f)
+                    drawOval(
+                        brush = Brush.radialGradient(
+                            colors = listOf(Color(0x524A2F1C), Color(0x284A2F1C), Color.Transparent),
+                            center = Offset(size.width / 2f, size.height / 2f),
+                            radius = size.width * 0.5f * shadowScale
+                        ),
+                        topLeft = Offset(size.width * (1f - shadowScale) / 2f, 0f),
+                        size = Size(size.width * shadowScale, size.height)
+                    )
+                }
             }
 
             Box(
@@ -648,13 +755,41 @@ fun BossRoomView(
             }
         }
 
+        // Giường ngủ — LỚP VIỀN TRƯỚC (vẽ ĐÈ LÊN phần chân Boss khi Boss nằm ngủ trong giường!)
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val bossAwakeH = h * 0.44f
+            val bossSleepW = bossAwakeH * 0.84f
+            val bedW = bossSleepW * 1.40f
+            val bedH = bedW * 0.42f
+            val bedX = w * bedCenterXFrac
+            val bedY = h * bedCenterYFrac
+            val strokeUnit = (w / 360f).coerceAtLeast(1f)
+
+            val bedLip = Path().apply {
+                moveTo(bedX - bedW / 2f, bedY)
+                quadraticBezierTo(bedX - bedW * 0.46f, bedY + bedH * 0.52f, bedX, bedY + bedH * 0.52f)
+                quadraticBezierTo(bedX + bedW * 0.46f, bedY + bedH * 0.52f, bedX + bedW / 2f, bedY)
+                quadraticBezierTo(bedX + bedW * 0.40f, bedY + bedH * 0.28f, bedX, bedY + bedH * 0.28f)
+                quadraticBezierTo(bedX - bedW * 0.40f, bedY + bedH * 0.28f, bedX - bedW / 2f, bedY)
+                close()
+            }
+            drawPath(bedLip, Color(0xFFFF9E6B))
+            drawPath(bedLip, Color(0xFF9B512B), style = Stroke(2.0f * strokeUnit, join = StrokeJoin.Round))
+            val pawR = bedH * 0.06f
+            drawCircle(Color(0xFFFFF3DC), pawR, Offset(bedX, bedY + bedH * 0.40f))
+            drawCircle(Color(0xFFFFF3DC), pawR * 0.52f, Offset(bedX - pawR * 1.7f, bedY + bedH * 0.34f))
+            drawCircle(Color(0xFFFFF3DC), pawR * 0.52f, Offset(bedX + pawR * 1.7f, bedY + bedH * 0.34f))
+        }
+
         // Hoạt cảnh món ăn rơi vào bát ăn
         if ((feedingPhase == FeedingPhase.DROPPING || feedingPhase == FeedingPhase.CHEWING) && feedingItem != null) {
             Text(
                 text = feedingItem.emoji,
                 fontSize = 28.sp,
                 modifier = Modifier
-                    .offset(x = roomW * 0.87f - 14.dp, y = roomH * 0.72f)
+                    .offset(x = roomW * 0.855f - 14.dp, y = roomH * 0.72f)
                     .offset {
                         IntOffset(
                             0,
@@ -834,68 +969,91 @@ fun PetAvatarCanvas(
             modifier = Modifier.fillMaxSize()
         )
 
-        // Layer 3: Phụ kiện vẽ trực tiếp đúng vị trí giải phẫu trên hình Boss
+        // Layer 3: Phụ kiện vẽ trực tiếp theo % khung ảnh Boss (đồng bộ 100% bản Web)
         Canvas(modifier = Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
+            val strokeW = (w * 0.014f).coerceAtLeast(1.5f)
+            val isCat = petType == PetType.CAT
+            val neckCenterX = w * if (isCat) 0.65f else 0.34f
+            val neckCenterY = h * 0.49f
+            val neckTiltDeg = if (isCat) -20f else 15f
+            val neckItemW = w * 0.22f
 
-            // Khăn quàng cổ
+            // Khăn quàng cổ (ngay dưới cằm, không che miệng, rộng 22% ảnh Boss)
             if (hasScarf) {
-                val nx = w * anchor.neckX
-                val ny = h * anchor.neckY
-                val nw = w * anchor.neckW
-                val nh = nw * 0.34f
-                rotate(degrees = anchor.tiltDeg, pivot = Offset(nx, ny)) {
+                val nx = neckCenterX
+                val ny = neckCenterY
+                val nw = neckItemW
+                val nh = nw * (64f / 110f)
+                rotate(degrees = neckTiltDeg, pivot = Offset(nx, ny)) {
                     val tail = Path().apply {
-                        moveTo(nx + nw * 0.14f, ny)
-                        lineTo(nx + nw * 0.34f, ny)
-                        lineTo(nx + nw * 0.38f, ny + nw * 0.44f)
-                        lineTo(nx + nw * 0.16f, ny + nw * 0.40f)
+                        moveTo(nx + nw * 0.11f, ny - nh * 0.08f)
+                        lineTo(nx + nw * 0.30f, ny - nh * 0.12f)
+                        lineTo(nx + nw * 0.36f, ny + nh * 0.44f)
+                        quadraticBezierTo(nx + nw * 0.22f, ny + nh * 0.52f, nx + nw * 0.09f, ny + nh * 0.40f)
                         close()
                     }
                     drawPath(tail, Color(0xFFD63B3B))
-                    drawPath(tail, OutlineBrown, style = Stroke(2f, join = StrokeJoin.Round))
-                    drawRoundRect(
-                        Color(0xFFEE5253),
-                        Offset(nx - nw * 0.5f, ny - nh * 0.4f),
-                        Size(nw, nh),
-                        CornerRadius(nh * 0.5f, nh * 0.5f)
+                    drawPath(tail, OutlineBrown, style = Stroke(strokeW, join = StrokeJoin.Round))
+                    drawLine(
+                        SunnyYellow,
+                        Offset(nx + nw * 0.14f, ny + nh * 0.28f),
+                        Offset(nx + nw * 0.32f, ny + nh * 0.26f),
+                        strokeW * 1.1f
                     )
-                    drawRoundRect(
-                        OutlineBrown,
-                        Offset(nx - nw * 0.5f, ny - nh * 0.4f),
-                        Size(nw, nh),
-                        CornerRadius(nh * 0.5f, nh * 0.5f),
-                        style = Stroke(2.2f)
-                    )
+                    val wrap = Path().apply {
+                        moveTo(nx - nw * 0.46f, ny - nh * 0.26f)
+                        quadraticBezierTo(nx, ny + nh * 0.06f, nx + nw * 0.46f, ny - nh * 0.26f)
+                        quadraticBezierTo(nx + nw * 0.50f, ny - nh * 0.04f, nx + nw * 0.40f, ny + nh * 0.08f)
+                        quadraticBezierTo(nx, ny + nh * 0.30f, nx - nw * 0.40f, ny + nh * 0.08f)
+                        quadraticBezierTo(nx - nw * 0.50f, ny - nh * 0.04f, nx - nw * 0.46f, ny - nh * 0.26f)
+                        close()
+                    }
+                    drawPath(wrap, Color(0xFFEE5253))
+                    drawPath(wrap, OutlineBrown, style = Stroke(strokeW, join = StrokeJoin.Round))
                 }
             }
 
-            // Nơ cổ xinh
+            // Nơ cổ xinh (ngay dưới cằm, không che miệng, rộng 22% ảnh Boss)
             if (hasBowtie) {
-                val bx = w * anchor.neckX
-                val by = h * anchor.neckY + if (hasScarf) h * 0.04f else 0f
-                val bw = w * anchor.neckW * 0.64f
-                val bh = bw * 0.48f
-                rotate(degrees = anchor.tiltDeg, pivot = Offset(bx, by)) {
+                val bx = neckCenterX
+                val by = neckCenterY + if (hasScarf) h * 0.02f else 0f
+                val bw = neckItemW
+                val bh = bw * (50f / 88f)
+                rotate(degrees = neckTiltDeg, pivot = Offset(bx, by)) {
                     val leftWing = Path().apply {
-                        moveTo(bx, by)
-                        lineTo(bx - bw * 0.5f, by - bh * 0.45f)
-                        lineTo(bx - bw * 0.5f, by + bh * 0.45f)
+                        moveTo(bx - bw * 0.04f, by)
+                        lineTo(bx - bw * 0.38f, by - bh * 0.36f)
+                        quadraticBezierTo(bx - bw * 0.50f, by, bx - bw * 0.38f, by + bh * 0.36f)
                         close()
                     }
                     val rightWing = Path().apply {
-                        moveTo(bx, by)
-                        lineTo(bx + bw * 0.5f, by - bh * 0.45f)
-                        lineTo(bx + bw * 0.5f, by + bh * 0.45f)
+                        moveTo(bx + bw * 0.04f, by)
+                        lineTo(bx + bw * 0.38f, by - bh * 0.36f)
+                        quadraticBezierTo(bx + bw * 0.50f, by, bx + bw * 0.38f, by + bh * 0.36f)
                         close()
                     }
                     drawPath(leftWing, Color(0xFFFF5D80))
-                    drawPath(leftWing, OutlineBrown, style = Stroke(2f, join = StrokeJoin.Round))
+                    drawPath(leftWing, OutlineBrown, style = Stroke(strokeW, join = StrokeJoin.Round))
                     drawPath(rightWing, Color(0xFFFF5D80))
-                    drawPath(rightWing, OutlineBrown, style = Stroke(2f, join = StrokeJoin.Round))
-                    drawCircle(Color(0xFFD9385C), bh * 0.24f, Offset(bx, by))
-                    drawCircle(OutlineBrown, bh * 0.24f, Offset(bx, by), style = Stroke(1.8f))
+                    drawPath(rightWing, OutlineBrown, style = Stroke(strokeW, join = StrokeJoin.Round))
+                    drawLine(Color(0xFFFFB3C3), Offset(bx - bw * 0.20f, by - bh * 0.10f), Offset(bx - bw * 0.30f, by - bh * 0.20f), strokeW * 0.85f, cap = StrokeCap.Round)
+                    drawLine(Color(0xFFFFB3C3), Offset(bx + bw * 0.20f, by - bh * 0.10f), Offset(bx + bw * 0.30f, by - bh * 0.20f), strokeW * 0.85f, cap = StrokeCap.Round)
+                    drawRoundRect(
+                        Color(0xFFD9385C),
+                        Offset(bx - bw * 0.11f, by - bh * 0.22f),
+                        Size(bw * 0.22f, bh * 0.44f),
+                        CornerRadius(bw * 0.08f, bw * 0.08f)
+                    )
+                    drawRoundRect(
+                        OutlineBrown,
+                        Offset(bx - bw * 0.11f, by - bh * 0.22f),
+                        Size(bw * 0.22f, bh * 0.44f),
+                        CornerRadius(bw * 0.08f, bw * 0.08f),
+                        style = Stroke(strokeW)
+                    )
+                    drawCircle(Color(0xFFFFE07D), bw * 0.032f, Offset(bx, by))
                 }
             }
 

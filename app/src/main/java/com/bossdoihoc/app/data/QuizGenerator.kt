@@ -11,18 +11,13 @@ object QuizGenerator {
         val count = totalQuestions.coerceAtMost(pool.size)
         val chosenWords = pool.take(count)
         val types = List(count) { idx ->
-            when (idx % 3) {
-                0 -> QuestionType.PICK_MEANING
-                1 -> QuestionType.PICK_HANZI
-                else -> QuestionType.ODD_ONE_OUT
-            }
+            if (idx % 2 == 0) QuestionType.PICK_MEANING else QuestionType.PICK_HANZI
         }.shuffled()
 
         return chosenWords.mapIndexed { idx, word ->
             when (types[idx]) {
                 QuestionType.PICK_MEANING -> buildPickMeaning(idx, word, pool)
-                QuestionType.PICK_HANZI -> buildPickHanzi(idx, word, pool)
-                QuestionType.ODD_ONE_OUT -> buildOddOneOut(idx, word, pool)
+                else -> buildPickHanzi(idx, word, pool)
             }
         }
     }
@@ -96,41 +91,50 @@ object QuizGenerator {
         )
     }
 
-    private fun buildOddOneOut(index: Int, oddTarget: VocabWord, pool: List<VocabWord>): QuizQuestion {
-        val candidateTopicsInPool = pool
+    private fun isConcreteTopic(topic: String): Boolean {
+        if (topic.isBlank() || topic == "Từ vựng chung") return false
+        return !Regex("^HSK\\s*\\d$", RegexOption.IGNORE_CASE).matches(topic)
+    }
+
+    private fun buildOddOneOut(index: Int, initialOdd: VocabWord, pool: List<VocabWord>): QuizQuestion {
+        val concretePool = pool.filter { isConcreteTopic(it.topic) }
+        val oddTarget = if (isConcreteTopic(initialOdd.topic)) {
+            initialOdd
+        } else {
+            concretePool.randomOrNull()
+                ?: VocabData.allWords.filter { isConcreteTopic(it.topic) }.randomOrNull()
+                ?: return buildPickMeaning(index, initialOdd, pool)
+        }
+
+        val candidateTopicsInPool = concretePool
             .map { it.topic }
             .distinct()
             .filter { topic ->
-                topic != oddTarget.topic && pool.count { it.topic == topic } >= 3
+                topic != oddTarget.topic && concretePool.count { it.topic == topic } >= 3
             }
 
         val candidateTopicsAll = VocabData.allWords
             .map { it.topic }
             .distinct()
             .filter { topic ->
-                topic != oddTarget.topic && VocabData.allWords.count { it.topic == topic } >= 3
+                isConcreteTopic(topic) && topic != oddTarget.topic && VocabData.allWords.count { it.topic == topic } >= 3
             }
 
         val groupTopic = candidateTopicsInPool.randomOrNull()
             ?: candidateTopicsAll.randomOrNull()
             ?: return buildPickMeaning(index, oddTarget, pool)
 
-        val sameTopicSource = pool.filter { it.topic == groupTopic }.ifEmpty {
+        val sameTopicSource = concretePool.filter { it.topic == groupTopic }.ifEmpty {
             VocabData.allWords.filter { it.topic == groupTopic }
         }
         val groupWords = sameTopicSource.shuffled().take(3)
         val optionsWords = (groupWords + oddTarget).shuffled()
         val correctIdx = optionsWords.indexOfFirst { it.id == oddTarget.id }
-        val isHskGroup = Regex("^HSK\\s*\\d$", RegexOption.IGNORE_CASE).matches(groupTopic)
 
         return QuizQuestion(
             index = index,
             type = QuestionType.ODD_ONE_OUT,
-            prompt = if (isHskGroup) {
-                "Tìm từ khác cấp độ HSK với 3 từ còn lại"
-            } else {
-                "Tìm từ khác chủ đề với 3 từ còn lại"
-            },
+            prompt = "Tìm từ khác chủ đề với 3 từ còn lại",
             promptPinyin = null,
             hskLevel = oddTarget.hskLevel,
             topic = groupTopic,
@@ -138,11 +142,7 @@ object QuizGenerator {
             optionSubtitles = optionsWords.map { "${it.pinyin} · ${it.meaning}" },
             correctIndex = correctIdx,
             targetWord = oddTarget,
-            explanation = if (isHskGroup) {
-                "3 từ kia thuộc nhóm $groupTopic. Riêng ${oddTarget.hanzi} (${oddTarget.meaning}) thuộc HSK ${oddTarget.hskLevel}."
-            } else {
-                "3 từ kia thuộc chủ đề \"$groupTopic\". Riêng ${oddTarget.hanzi} (${oddTarget.meaning}) thuộc chủ đề \"${oddTarget.topic}\"."
-            }
+            explanation = "3 từ kia thuộc chủ đề \"$groupTopic\". Riêng ${oddTarget.hanzi} (${oddTarget.meaning}) thuộc chủ đề \"${oddTarget.topic}\"."
         )
     }
 }
